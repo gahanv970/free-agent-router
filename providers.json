@@ -1,0 +1,114 @@
+{
+  "defaults": {
+    "timeoutMs": 60000,
+    "healthTimeoutMs": 8000,
+    "fallbackOn": [
+      "timeout",
+      "rate_limited",
+      "unavailable",
+      "not_installed",
+      "auth",
+      "invalid_output"
+    ]
+  },
+  "fallbackOrder": [
+    "openrouter",
+    "freellmapi",
+    "freebuff"
+  ],
+  "providers": {
+    "openrouter": {
+      "type": "http",
+      "label": "OpenRouter",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "chatPath": "chat/completions",
+      "modelsPath": "models",
+      "defaultModel": "nvidia/nemotron-3.5-lightning:free",
+      "maxTokens": 1024,
+      "temperature": 0.2,
+      "timeoutMs": 60000,
+      "headers": {
+        "HTTP-Referer": "http://localhost",
+        "X-Title": "free-agent-router"
+      },
+      "auth": {
+        "type": "bearer",
+        "env": "OPENROUTER_API_KEY",
+        "required": true,
+        "discovery": [
+          {
+            "type": "sqlite",
+            "database": "~/.local/share/opencode/opencode.db",
+            "query": "SELECT value FROM credential WHERE integration_id = ? AND active = 1 ORDER BY time_updated DESC LIMIT 1",
+            "params": ["openrouter"],
+            "valuePath": "key"
+          }
+        ]
+      }
+    },
+    "freellmapi": {
+      "type": "http",
+      "label": "Free LLM API",
+      "baseUrl": "http://127.0.0.1:31415/v1",
+      "chatPath": "chat/completions",
+      "modelsPath": "models",
+      "defaultModel": "auto",
+      "maxTokens": 1024,
+      "temperature": 0.2,
+      "timeoutMs": 60000,
+      "auth": {
+        "type": "bearer",
+        "env": "FREELLMAPI_API_KEY",
+        "required": true,
+        "discovery": [
+          {
+            "type": "sqlite",
+            "database": "${APPDATA}/FreeLLMAPI/freeapi.db",
+            "query": "SELECT value FROM settings WHERE key = ?",
+            "params": ["unified_api_key"]
+          }
+        ]
+      }
+    },
+    "freebuff": {
+      "type": "cli",
+      "label": "Freebuff CLI",
+      "command": "freebuff",
+      "commandFallbacks": [
+        "~/.config/manicode/freebuff.exe"
+      ],
+      "versionArgs": ["--version"],
+      "versionRegex": "(\\d+\\.\\d+\\.\\d+)",
+      "timeoutMs": 180000,
+      "installHint": "npm install -g freebuff",
+      "loginHint": "freebuff login",
+      "authCheck": {
+        "type": "json-file",
+        "path": "~/.config/manicode/credentials.json",
+        "profile": "default",
+        "tokenFields": ["authToken"],
+        "markerFields": ["tokenStore"]
+      },
+      "pty": {
+        "python": "python",
+        "driver": "drivers/freebuff_pty_driver.py",
+        "configDir": "~/.config/manicode",
+        "workspaceRoot": "~/.free-agent-router/freebuff-workspaces",
+        "readyTimeoutMs": 30000,
+        "pasteSettleMs": 350,
+        "cols": 130,
+        "rows": 45,
+        "args": ["--cwd", "{workspace}", "--trust-agents"],
+        "env": {
+          "TERM": "xterm-256color"
+        },
+        "markers": {
+          "ready": ["Enter a coding task", "Add to the current task"],
+          "login": ["Press ENTER to login", "Not signed in", "Run `freebuff login`"],
+          "busy": ["thinking...", "Starting your model session", "Esc: back to draft"],
+          "idle": ["End session"]
+        }
+      }
+    }
+  }
+}

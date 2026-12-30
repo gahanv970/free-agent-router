@@ -1,0 +1,19 @@
+{
+  "name": "free-agent-router",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local stdio MCP server that routes prompts across free LLM backends configured in providers.json.",
+  "type": "module",
+  "bin": {
+    "free-agent-router": "src/server.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.mjs",
+    "smoke": "node scripts/mcp_call.mjs list_backends",
+    "driver:check": "python drivers/freebuff_pty_driver.py --self-test"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Environment files and secrets
+.env
+.env.*
+
+# Local databases (SQLite and sidecars)
+*.db
+*.db-*
+*.sqlite
+*.sqlite*
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Logs
+logs/
+*.log
+
+# Scratch / temp folders
+scratch/
+tmp/
+temp/
+.free-agent-router/
+*.tmp
+
+# OS / tooling
+.DS_Store
+Thumbs.db
+coverage/
